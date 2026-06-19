@@ -1,5 +1,5 @@
 /** Passy: GET /v1/models → openai-completions. PASSY_API_KEY; optional PASSY_BASE_URL. Use /model to pick (searchable). */
-import type { ExtensionAPI } from "@mariozechner/pi-coding-agent";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 const PROVIDER = "passy";
 const KEY_ENV = "PASSY_API_KEY";
@@ -25,7 +25,8 @@ export default async function (pi: ExtensionAPI) {
 	pi.unregisterProvider(PROVIDER);
 	pi.registerProvider(PROVIDER, {
 		baseUrl: BASE,
-		apiKey: KEY_ENV,
+		apiKey: "$PASSY_API_KEY",
+		...(key ? { headers: { Authorization: `Bearer ${key}` } } : {}),
 		api: "openai-completions",
 		models: rows.map((m) => ({
 			id: m.id,
