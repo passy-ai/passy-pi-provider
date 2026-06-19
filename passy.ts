@@ -8,7 +8,7 @@ const CTX = 128_000;
 
 export default async function (pi: ExtensionAPI) {
 	const key = process.env[KEY_ENV]?.trim();
-	let rows: { id: string; name?: string; context_length?: number; providers?: { reasoning?: boolean }[] }[] = [];
+	let rows: { id: string; name?: string; context_length?: number; context_window?: number; providers?: { reasoning?: boolean }[] }[] = [];
 	try {
 		const r = await fetch(`${BASE}/models`, {
 			headers: key ? { Authorization: `Bearer ${key}` } : undefined,
@@ -34,7 +34,7 @@ export default async function (pi: ExtensionAPI) {
 			reasoning: !!m.providers?.[0]?.reasoning,
 			input: ["text"] as ("text" | "image")[],
 			cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-			contextWindow: m.context_length || CTX,
+			contextWindow: (m.context_length && m.context_length > 0) ? m.context_length : (m.context_window ?? CTX),
 			maxTokens: 4096,
 		})),
 	});
